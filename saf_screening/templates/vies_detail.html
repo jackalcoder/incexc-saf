@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}VIÉS — ARTIGO #{{ artigo.pk }}{% endblock %}
+{% block content %}
+
+<div style="display:flex;align-items:center;gap:16px;margin-bottom:24px">
+  <h1 style="margin:0">ANÁLISE DE VIÉS — ARTIGO #{{ artigo.pk }}</h1>
+  <a href="{% url 'vies_list' %}" class="btn btn-outline" style="border-width:1px;padding:6px 14px;font-size:11px">← VOLTAR</a>
+</div>
+
+<div class="card">
+  <div class="card-label">TÍTULO</div>
+  <div class="card-titulo">{{ artigo.titulo }}</div>
+
+  <div class="card-label">RESUMO</div>
+  <div class="card-resumo">{{ artigo.resumo }}</div>
+
+  {% if artigo.doi %}
+  <div class="card-label" style="margin-top:16px">DOI</div>
+  <div class="card-doi">
+    <a href="https://doi.org/{{ artigo.doi }}" target="_blank" rel="noopener">
+      {{ artigo.doi }} ↗
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+{% if erros %}
+<div class="erros">
+  <ul>{% for e in erros %}<li>{{ e }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<form method="post">
+  {% csrf_token %}
+
+  <h2 style="margin-bottom:16px;color:var(--muted);letter-spacing:0.12em">QUESTIONÁRIO DE VIÉS</h2>
+
+  <div class="vies-perguntas">
+    {% for chave, pergunta in perguntas %}
+    <div class="vies-pergunta">
+      <div class="vies-pergunta-label">{{ pergunta }}</div>
+      <div class="btn-group">
+        <input type="radio" name="{{ chave }}" id="{{ chave }}_sim" value="sim">
+        <label for="{{ chave }}_sim" class="btn btn-sim">SIM</label>
+
+        <input type="radio" name="{{ chave }}" id="{{ chave }}_nao" value="nao">
+        <label for="{{ chave }}_nao" class="btn btn-nao">NÃO</label>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <hr>
+
+  <button type="submit" class="btn btn-submit">CONCLUIR ANÁLISE →</button>
+</form>
+
+{% endblock %}

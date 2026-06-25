@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}SAF TRIAGEM{% endblock %}</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #0d0d0d;
+    --surface:  #1a1a1a;
+    --border:   #2e2e2e;
+    --accent:   #e8c547;
+    --ok:       #3ecf5a;
+    --danger:   #e84747;
+    --muted:    #555;
+    --text:     #e8e8e8;
+    --font:     'Courier New', Courier, monospace;
+  }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    min-height: 100vh;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* NAV */
+  nav {
+    background: var(--surface);
+    border-bottom: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 0;
+  }
+  nav a {
+    display: block;
+    padding: 14px 24px;
+    color: var(--muted);
+    border-right: 1px solid var(--border);
+    font-weight: bold;
+    letter-spacing: 0.08em;
+  }
+  nav a:hover, nav a.active { color: var(--accent); text-decoration: none; }
+  nav .brand {
+    padding: 14px 24px;
+    color: var(--accent);
+    font-weight: bold;
+    letter-spacing: 0.12em;
+    font-size: 15px;
+    border-right: 2px solid var(--accent);
+    margin-right: 8px;
+  }
+
+  /* LAYOUT */
+  .container { max-width: 960px; margin: 0 auto; padding: 32px 20px; }
+
+  h1 { font-size: 16px; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 24px; }
+  h2 { font-size: 13px; letter-spacing: 0.08em; color: var(--text); margin-bottom: 12px; }
+
+  /* STATS BAR */
+  .stats {
+    display: flex; gap: 16px; margin-bottom: 28px; flex-wrap: wrap;
+  }
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 10px 18px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .stat-label { color: var(--muted); font-size: 10px; letter-spacing: 0.1em; }
+  .stat-value { font-size: 22px; font-weight: bold; color: var(--text); }
+  .stat-value.ok { color: var(--ok); }
+  .stat-value.danger { color: var(--danger); }
+  .stat-value.accent { color: var(--accent); }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 2px solid var(--border);
+  }
+  td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+  tr:hover td { background: var(--surface); }
+  td a { color: var(--text); }
+  td a:hover { color: var(--accent); }
+
+  /* ARTICLE CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .card-label {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    margin-bottom: 6px;
+  }
+  .card-titulo {
+    font-size: 15px;
+    font-weight: bold;
+    color: var(--accent);
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+  .card-resumo {
+    color: var(--text);
+    line-height: 1.7;
+    margin-bottom: 20px;
+    max-height: 220px;
+    overflow-y: auto;
+    border-left: 3px solid var(--border);
+    padding-left: 14px;
+  }
+  .card-doi a {
+    color: var(--ok);
+    word-break: break-all;
+  }
+
+  /* CRITERIA FORM */
+  .criterios { display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; }
+  .criterio {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .criterio-label {
+    flex: 1;
+    font-size: 11px;
+    line-height: 1.5;
+    letter-spacing: 0.05em;
+  }
+  .criterio-label.inc { color: var(--ok); }
+  .criterio-label.exc { color: var(--danger); }
+  .btn-group { display: flex; gap: 6px; flex-shrink: 0; }
+
+  /* BUTTONS */
+  button, .btn {
+    font-family: var(--font);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    font-weight: bold;
+    text-transform: uppercase;
+    border: 2px solid transparent;
+    padding: 8px 18px;
+    cursor: pointer;
+    background: transparent;
+    transition: background 0.1s, border-color 0.1s;
+  }
+  .btn-sim {
+    border-color: var(--ok);
+    color: var(--ok);
+  }
+  .btn-sim:hover, .btn-sim.selected {
+    background: var(--ok);
+    color: #000;
+  }
+  .btn-nao {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+  .btn-nao:hover, .btn-nao.selected {
+    background: var(--danger);
+    color: #fff;
+  }
+  .btn-submit {
+    border-color: var(--accent);
+    color: var(--accent);
+    padding: 12px 32px;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+  .btn-submit:hover { background: var(--accent); color: #000; }
+  .btn-outline {
+    border-color: var(--muted);
+    color: var(--muted);
+  }
+  .btn-outline:hover { border-color: var(--text); color: var(--text); }
+
+  /* VIES */
+  .vies-perguntas { display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; }
+  .vies-pergunta {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .vies-pergunta-label {
+    flex: 1;
+    font-size: 11px;
+    line-height: 1.5;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+  }
+
+  /* BADGE */
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    padding: 3px 8px;
+    font-weight: bold;
+  }
+  .badge-pendente { background: var(--muted); color: #000; }
+  .badge-aprovado { background: var(--ok); color: #000; }
+  .badge-rejeitado { background: var(--danger); color: #fff; }
+
+  /* ERRORS */
+  .erros {
+    background: #2a0a0a;
+    border: 1px solid var(--danger);
+    padding: 14px 16px;
+    margin-bottom: 20px;
+  }
+  .erros ul { padding-left: 0; list-style: none; }
+  .erros li { color: var(--danger); font-size: 11px; padding: 2px 0; }
+  .erros li::before { content: '▸ '; }
+
+  /* EMPTY */
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+    border: 1px dashed var(--border);
+  }
+  .empty-icon { font-size: 32px; margin-bottom: 12px; }
+  .empty-msg { font-size: 12px; letter-spacing: 0.1em; }
+
+  /* HIDDEN RADIO */
+  input[type="radio"] { display: none; }
+  input[type="radio"]:checked + label.btn-sim { background: var(--ok); color: #000; }
+  input[type="radio"]:checked + label.btn-nao { background: var(--danger); color: #fff; }
+
+  /* DIVIDER */
+  hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+
+  /* PAGINATION NOTE */
+  .pager {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 20px;
+    letter-spacing: 0.06em;
+  }
+</style>
+</head>
+<body>
+<nav>
+  <span class="brand">SAF SCREENING</span>
+  <a href="{% url 'triagem_list' %}" {% if request.resolver_match.url_name == 'triagem_list' or request.resolver_match.url_name == 'triagem_detail' %}class="active"{% endif %}>INCLUSÃO/EXCLUSÃO</a>
+  <a href="{% url 'vies_list' %}" {% if request.resolver_match.url_name == 'vies_list' or request.resolver_match.url_name == 'vies_detail' %}class="active"{% endif %}>ANÁLISE DE VIÉS</a>
+</nav>
+<div class="container">
+{% block content %}{% endblock %}
+</div>
+
+<script>
+// Highlight selected radio buttons
+document.addEventListener('change', function(e) {
+  if (e.target.type === 'radio') {
+    const name = e.target.name;
+    document.querySelectorAll(`input[name="${name}"]`).forEach(function(radio) {
+      const lbl = document.querySelector(`label[for="${radio.id}"]`);
+      if (lbl) {
+        lbl.classList.remove('selected');
+      }
+    });
+    const selectedLabel = document.querySelector(`label[for="${e.target.id}"]`);
+    if (selectedLabel) selectedLabel.classList.add('selected');
+  }
+});
+</script>
+</body>
+</html>

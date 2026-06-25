@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}TRIAGEM — ARTIGO #{{ artigo.pk }}{% endblock %}
+{% block content %}
+
+<div style="display:flex;align-items:center;gap:16px;margin-bottom:24px">
+  <h1 style="margin:0">TRIAGEM — ARTIGO #{{ artigo.pk }}</h1>
+  <a href="{% url 'triagem_list' %}" class="btn btn-outline" style="border-width:1px;padding:6px 14px;font-size:11px">← VOLTAR</a>
+</div>
+
+<div class="card">
+  <div class="card-label">TÍTULO</div>
+  <div class="card-titulo">{{ artigo.titulo }}</div>
+
+  <div class="card-label">RESUMO</div>
+  <div class="card-resumo">{{ artigo.resumo }}</div>
+
+  {% if artigo.doi %}
+  <div class="card-label" style="margin-top:16px">DOI</div>
+  <div class="card-doi">
+    <a href="https://doi.org/{{ artigo.doi }}" target="_blank" rel="noopener">
+      {{ artigo.doi }} ↗
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+{% if erros %}
+<div class="erros">
+  <ul>{% for e in erros %}<li>{{ e }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<form method="post">
+  {% csrf_token %}
+
+  <h2 style="margin-bottom:16px;color:var(--muted);letter-spacing:0.12em">CRITÉRIOS DE INCLUSÃO / EXCLUSÃO</h2>
+
+  <div class="criterios">
+    {% for chave, label in criterios %}
+    <div class="criterio">
+      <div class="criterio-label {% if chave|slice:':3' == 'inc' %}inc{% else %}exc{% endif %}">
+        {{ label }}
+      </div>
+      <div class="btn-group">
+        <input type="radio" name="{{ chave }}" id="{{ chave }}_sim" value="sim"
+          {% if request.POST|default_if_none:'' %}
+            {% if request.POST|dictsort:chave == 'sim' %}checked{% endif %}
+          {% endif %}>
+        <label for="{{ chave }}_sim" class="btn btn-sim">SIM</label>
+
+        <input type="radio" name="{{ chave }}" id="{{ chave }}_nao" value="nao"
+          {% if request.POST|default_if_none:'' %}
+            {% if request.POST|dictsort:chave == 'nao' %}checked{% endif %}
+          {% endif %}>
+        <label for="{{ chave }}_nao" class="btn btn-nao">NÃO</label>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <hr>
+
+  <div style="display:flex;gap:12px;align-items:center">
+    <button type="submit" class="btn btn-submit">SALVAR E AVANÇAR →</button>
+    <span style="color:var(--muted);font-size:11px">
+      INC01–03 = SIM E EXC01–03 = NÃO → APROVADO, CASO CONTRÁRIO → REJEITADO
+    </span>
+  </div>
+</form>
+
+{% endblock %}

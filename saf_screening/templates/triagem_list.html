@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}TRIAGEM — INCLUSÃO/EXCLUSÃO{% endblock %}
+{% block content %}
+
+<h1>TRIAGEM — INCLUSÃO / EXCLUSÃO</h1>
+
+<div class="stats">
+  <div class="stat">
+    <span class="stat-label">TOTAL</span>
+    <span class="stat-value accent">{{ total }}</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">PENDENTES</span>
+    <span class="stat-value">{{ artigos|length }}</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">APROVADOS</span>
+    <span class="stat-value ok">{{ aprovados }}</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">REJEITADOS</span>
+    <span class="stat-value danger">{{ rejeitados }}</span>
+  </div>
+</div>
+
+{% if artigos %}
+  <p class="pager">{{ artigos|length }} ARTIGO(S) AGUARDANDO TRIAGEM</p>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>TÍTULO</th>
+        <th>DOI</th>
+        <th>AÇÃO</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in artigos %}
+      <tr>
+        <td style="color:var(--muted);width:40px">{{ a.pk }}</td>
+        <td><a href="{% url 'triagem_detail' a.pk %}">{{ a.titulo|truncatechars:120 }}</a></td>
+        <td style="width:180px;word-break:break-all;font-size:11px;color:var(--muted)">{{ a.doi|truncatechars:40 }}</td>
+        <td style="width:100px">
+          <a href="{% url 'triagem_detail' a.pk %}" class="btn btn-outline" style="padding:6px 12px;font-size:11px;border-width:1px">TRIAR</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <div class="empty">
+    <div class="empty-icon">✓</div>
+    <div class="empty-msg">NENHUM ARTIGO PENDENTE DE TRIAGEM</div>
+  </div>
+{% endif %}
+
+{% endblock %}
